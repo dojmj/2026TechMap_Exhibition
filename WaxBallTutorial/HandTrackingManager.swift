@@ -11,6 +11,9 @@ final class HandTrackingManager {
     
     private var leftGraspProgress: Float = 0
     private var rightGraspProgress: Float = 0
+    private var leftIsTouching = false
+    private var rightIsTouching = false
+    private var isSqueezeArmed = false
 
     func startTracking() async {
         guard HandTrackingProvider.isSupported else {
@@ -42,6 +45,10 @@ final class HandTrackingManager {
                     0,
                     for: handAnchor.chirality
                 )
+                setIsTouching(
+                    false,
+                    for: handAnchor.chirality
+                )
                 updateWaxBall()
                 continue
             }
@@ -49,6 +56,10 @@ final class HandTrackingManager {
             guard let skeleton = handAnchor.handSkeleton else {
                 setGraspProgress(
                     0,
+                    for: handAnchor.chirality
+                )
+                setIsTouching(
+                    false,
                     for: handAnchor.chirality
                 )
                 updateWaxBall()
@@ -124,6 +135,22 @@ final class HandTrackingManager {
                 for: handAnchor.chirality
             )
 
+            let isTouching = waxBallController.isHandTouchingWaxBall(
+                jointPositions: [
+                    thumbPosition,
+                    indexPosition,
+                    middlePosition,
+                    ringPosition,
+                    littlePosition,
+                    wristPosition
+                ]
+            )
+
+            setIsTouching(
+                isTouching,
+                for: handAnchor.chirality
+            )
+
             updateWaxBall()
 
             // MARK: - Debug
@@ -143,6 +170,18 @@ final class HandTrackingManager {
         }
     }
 
+    private func setIsTouching(
+        _ isTouching: Bool,
+        for chirality: HandAnchor.Chirality
+    ) {
+        switch chirality {
+        case .left:
+            leftIsTouching = isTouching
+        case .right:
+            rightIsTouching = isTouching
+        }
+    }
+
     private func setGraspProgress(
         _ progress: Float,
         for chirality: HandAnchor.Chirality
@@ -156,11 +195,29 @@ final class HandTrackingManager {
     }
 
     private func updateWaxBall() {
-        let twoHandProgress = min(
+        let bothHandsTouching =
+            leftIsTouching && rightIsTouching
+
+        let rawTwoHandProgress = min(
             leftGraspProgress,
             rightGraspProgress
         )
 
+        guard bothHandsTouching else {
+            isSqueezeArmed = false
+            waxBallController.update(graspProgress: 0)
+            return
+        }
+
+        // 양손이 닿은 상태에서 손을 펼쳐야 Squeeze가 준비됩니다.
+        if rawTwoHandProgress <= 0.2 {
+            isSqueezeArmed = true
+        }
+
+        let twoHandProgress =
+            isSqueezeArmed ? rawTwoHandProgress : 0
+
+        print("양손 터치:", bothHandsTouching)
         print("양손 graspProgress:", twoHandProgress)
 
         waxBallController.update(

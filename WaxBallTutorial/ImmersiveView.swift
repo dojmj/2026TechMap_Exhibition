@@ -8,6 +8,7 @@
 
 import SwiftUI
 import RealityKit
+import RealityKitContent
 
 struct ImmersiveView: View {
     
@@ -34,9 +35,21 @@ struct ImmersiveView: View {
                 var stages: [Entity] = []
 
                 for name in stageNames {
-                    let stage = try await Entity(named: name)
+                    let stage = try await Entity(
+                        named: name,
+                        in: realityKitContentBundle
+                    )
+
+                    stage.position = SIMD3<Float>(
+                        0,
+                        1.2,
+                        -1.0
+                    )
+
                     stages.append(stage)
                     content.add(stage)
+
+                    print("✅ \(name) 모델 로드 완료")
                 }
 
                 handTrackingManager.waxBallController.connect(
