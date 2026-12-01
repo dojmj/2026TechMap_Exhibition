@@ -178,6 +178,9 @@
 			);
 			mainGroup = 3C374C57302EFFC8005E2D63;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E7BCEDF23034200000CE613A /* XCLocalSwiftPackageReference "RealityKitContent" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 3C374C61302EFFC8005E2D63 /* Products */;
 			projectDirPath = "";
@@ -496,9 +499,17 @@
 		};
 /* End XCConfigurationList section */
 
+/* Begin XCLocalSwiftPackageReference section */
+		E7BCEDF23034200000CE613A /* XCLocalSwiftPackageReference "RealityKitContent" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/RealityKitContent;
+		};
+/* End XCLocalSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		3C374C65302EFFC8005E2D63 /* RealityKitContent */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = E7BCEDF23034200000CE613A /* XCLocalSwiftPackageReference "RealityKitContent" */;
 			productName = RealityKitContent;
 		};
 /* End XCSwiftPackageProductDependency section */
