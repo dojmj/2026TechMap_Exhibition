@@ -13,7 +13,6 @@ final class HandTrackingManager {
     private var rightGraspProgress: Float = 0
     private var leftIsTouching = false
     private var rightIsTouching = false
-    private var isSqueezeArmed = false
 
     func startTracking() async {
         guard HandTrackingProvider.isSupported else {
@@ -198,24 +197,15 @@ final class HandTrackingManager {
         let bothHandsTouching =
             leftIsTouching && rightIsTouching
 
-        let rawTwoHandProgress = min(
+        let twoHandProgress = min(
             leftGraspProgress,
             rightGraspProgress
         )
 
         guard bothHandsTouching else {
-            isSqueezeArmed = false
             waxBallController.update(graspProgress: 0)
             return
         }
-
-        // 양손이 닿은 상태에서 손을 펼쳐야 Squeeze가 준비됩니다.
-        if rawTwoHandProgress <= 0.2 {
-            isSqueezeArmed = true
-        }
-
-        let twoHandProgress =
-            isSqueezeArmed ? rawTwoHandProgress : 0
 
         print("양손 터치:", bothHandsTouching)
         print("양손 graspProgress:", twoHandProgress)

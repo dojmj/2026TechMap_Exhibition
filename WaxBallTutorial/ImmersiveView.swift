@@ -42,7 +42,7 @@ struct ImmersiveView: View {
 
                     stage.position = SIMD3<Float>(
                         0,
-                        1.2,
+                        1.0,
                         -1.0
                     )
 
