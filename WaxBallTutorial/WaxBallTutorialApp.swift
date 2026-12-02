@@ -13,6 +13,7 @@ struct WaxBallTutorialApp: App {
         WindowGroup(id: "MainWindow") {
             ContentView()
         }
+        .defaultSize(width: 720, height: 400)
         
         ImmersiveSpace(id: "WaxBallSpace") {
             ImmersiveView()
