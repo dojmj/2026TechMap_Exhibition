@@ -11,11 +11,16 @@ import RealityKit
 import RealityKitContent
 
 struct ImmersiveView: View {
-    
+    @Environment(\.dismissImmersiveSpace)
+    private var dismissImmersiveSpace
+
+    @Environment(\.openWindow)
+    private var openWindow
+
     @State private var handTrackingManager = HandTrackingManager()
     
     var body: some View {
-        RealityView { content in
+        RealityView { content, attachments in
             // Entity를 생성하고 공간에 추가
 //            let ball = ModelEntity(
 //                mesh: .generateSphere(radius: 0.08),
@@ -55,13 +60,54 @@ struct ImmersiveView: View {
                 handTrackingManager.waxBallController.connect(
                     to: stages
                 )
+
+                if let controls = attachments.entity(
+                    for: "interaction-controls"
+                ) {
+                    controls.position = SIMD3<Float>(
+                        0,
+                        0.65,
+                        -0.85
+                    )
+                    content.add(controls)
+                }
             } catch {
                 print("왁뿌볼 모델을 불러오지 못했습니다: \(error)")
             }
+        } attachments: {
+            Attachment(id: "interaction-controls") {
+                HStack(spacing: 16) {
+                    Button {
+                        handTrackingManager.resetInteraction()
+                    } label: {
+                        Label(
+                            "다시 하기",
+                            systemImage: "arrow.counterclockwise"
+                        )
+                    }
+                    .tint(.yellow)
+
+                    Button(role: .destructive) {
+                        Task {
+                            await dismissImmersiveSpace()
+                            openWindow(id: "MainWindow")
+                        }
+                    } label: {
+                        Label(
+                            "나가기",
+                            systemImage: "xmark"
+                        )
+                    }
+                }
+                .font(.headline)
+                .buttonStyle(.borderedProminent)
+                .padding(12)
+                .glassBackgroundEffect(in: .capsule)
+            }
         }
         .task {
-                await handTrackingManager.startTracking()
-                }
+            await handTrackingManager.startTracking()
+        }
     }
 }
 

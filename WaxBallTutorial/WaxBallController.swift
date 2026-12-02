@@ -54,6 +54,22 @@ final class WaxBallController {
         }
     }
 
+    func reset() {
+        guard stages.count == originalScales.count else {
+            return
+        }
+
+        currentStageIndex = 0
+        isSqueezeSoundArmed = true
+        lastSoundPlaybackTime = 0
+
+        for (index, stage) in stages.enumerated() {
+            stage.transform.scale = originalScales[index]
+        }
+
+        showStage(at: currentStageIndex)
+    }
+
     func update(graspProgress: Float) {
         guard stages.count == 4 else {
             return

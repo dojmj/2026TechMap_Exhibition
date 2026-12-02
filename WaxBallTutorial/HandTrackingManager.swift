@@ -14,6 +14,14 @@ final class HandTrackingManager {
     private var leftIsTouching = false
     private var rightIsTouching = false
 
+    func resetInteraction() {
+        leftGraspProgress = 0
+        rightGraspProgress = 0
+        leftIsTouching = false
+        rightIsTouching = false
+        waxBallController.reset()
+    }
+
     func startTracking() async {
         guard HandTrackingProvider.isSupported else {
             print("이 실행 환경은 Hand Tracking을 지원하지 않습니다.")
