@@ -66,7 +66,7 @@ struct ImmersiveView: View {
                 ) {
                     controls.position = SIMD3<Float>(
                         0,
-                        0.65,
+                        1.45,
                         -0.85
                     )
                     content.add(controls)
